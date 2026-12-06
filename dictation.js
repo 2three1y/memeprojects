@@ -151,8 +151,8 @@
     global: [
       "help: show this list",
       "dictation help: how to play Dictation",
-      "cheater help: commands for RU a Cheater? (on the Memeprojects home page)",
-      "evaluate help: commands for Persona Evaluator (on the Memeprojects home page)",
+      "cheater help: how RU a Cheater? works (switch to it with the app mode selector)",
+      "evaluate help: how Persona Evaluator works (switch to it with the app mode selector)",
       "mode normal | mode spicy: change game mode",
       "gibberish on | gibberish off: include made-up words",
       "guess <text>: submit an answer",
@@ -168,8 +168,8 @@
       "Spicy mode adds Censor Mild / Raw, Reveal Blunder, and Next Disaster.",
       "Gibberish adds made-up words to the rounds."
     ],
-    cheater: ["Cheater help: open RU a Cheater? on the Memeprojects home page to use its verdicts.", "Its chaos levels are Standard and Spicy. Spicy requires confirming a warning."],
-    evaluate: ["Evaluate help: open Persona Evaluator on the Memeprojects home page.", "Pick a title, then choose Evaluate persona."]
+    cheater: ["Cheater help: pick RU a Cheater? in the app mode selector to get verdicts.", "Its chaos levels are Standard and Spicy. Spicy requires confirming a warning."],
+    evaluate: ["Evaluate help: pick Persona Evaluator in the app mode selector.", "Pick a title, then choose Evaluate persona."]
   };
 
   function runCommand(raw) {
