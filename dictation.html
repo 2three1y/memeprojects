@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dictation: a listen-and-type game with a Nostr-style command bar. Zero tracking, runs in your browser.">
+<title>Dictation — Memeprojects</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+<style>
+.topbar{position:sticky;top:0;z-index:15;background:#0b1120f2;border-bottom:1px solid var(--border);padding:.5rem 1rem}
+.topbar-inner{width:min(100% - 2rem,64rem);margin-inline:auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.topbar button{padding:.5rem .8rem;font-size:.95rem;min-height:2.75rem}
+.topbar .toolbar{display:flex;flex-wrap:wrap;gap:.5rem}
+.game{width:min(100% - 2rem,64rem);margin:1.5rem auto 3rem}
+.panel{background:linear-gradient(145deg,#172238,#0f1727);border:1px solid var(--border);border-radius:1rem;padding:clamp(1rem,4vw,2rem);margin-block:1rem;box-shadow:var(--shadow)}
+.mode-badge{display:inline-block;font-weight:900;color:#17130a;background:var(--cyan);border-radius:.4rem;padding:.15rem .55rem;margin-bottom:.5rem}
+body.spicy .mode-badge{background:#ff6b6b}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.controls button{flex:1 1 10rem}
+.controls button.secondary,.topbar button.secondary{border-color:var(--muted);color:var(--text)}
+.check{display:flex;align-items:center;gap:.6rem;padding:.4rem 0}
+.answer{width:100%;font:inherit;font-size:1.15rem;padding:.75rem;border-radius:.6rem;border:2px solid var(--border);background:#08111d;color:var(--text)}
+.answer:focus{border-color:var(--accent)}
+.dialog-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:#000c}
+.dialog{width:min(100%,40rem);max-height:90vh;overflow:auto;padding:clamp(1.25rem,5vw,2rem);border:3px solid var(--accent);border-radius:1rem;background:linear-gradient(145deg,#1d1a10,#111827);box-shadow:var(--shadow)}
+.dialog h2{color:var(--accent)}
+.dialog .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.dialog .actions button{flex:1 1 12rem}
+.dialog a{color:var(--cyan);font-weight:800}
+.dialog .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.5rem .8rem;border:2px solid var(--cyan);border-radius:.6rem;text-decoration:none;flex:1 1 12rem}
+body.terminal-mode .panel{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body.terminal-mode .answer{font-family:inherit;background:#000;color:#7CFC9A;border-color:#1f6f3a}
+body.terminal-mode h1,body.terminal-mode h2,body.terminal-mode h3{font-family:inherit}
+.log{min-height:8rem;max-height:20rem;overflow:auto;white-space:pre-wrap;background:#08111dcc;border:1px dashed var(--cyan);border-radius:.6rem;padding:.75rem;margin-top:.75rem}
+body.terminal-mode .log{color:#7CFC9A}
+.cmd-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
+.cmd-form label{flex:1 1 16rem;display:block;padding:0}
+.cmd-form input{width:100%;font:inherit;font-size:1rem;padding:.7rem;border-radius:.6rem;border:2px solid var(--border);background:#08111d;color:var(--text)}
+.cmd-form button{flex:0 0 auto;min-height:2.75rem}
+.settings-grid{display:grid;gap:.6rem}
+.settings-grid label{display:grid;gap:.25rem;padding:.2rem 0}
+.settings-grid input[type=range]{width:100%;height:auto;accent-color:var(--accent)}
+.settings-grid select{font:inherit;padding:.5rem;border-radius:.5rem;background:#08111d;color:var(--text);border:1px solid var(--border)}
+[hidden]{display:none!important}
+@media (max-width:34rem){.topbar .toolbar button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#game-main">Skip to the game</a>
+
+<div id="disclaimer-dialog" class="dialog-backdrop" role="presentation">
+  <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-desc" tabindex="-1" id="disclaimer-box">
+    <h2 id="disclaimer-title">Before you play: legal disclaimer</h2>
+    <p id="disclaimer-desc">Dictation is a satire and entertainment game. Its phrases are invented, some are deliberately nonsensical, and Spicy Mode contains mild profanity. Nothing here is a test of your intelligence, spelling, or hearing, and nothing is recorded, tracked, or sent anywhere. Speech uses your device's own voices. Read the full terms before you play.</p>
+    <p><a href="./disclaimer.html">Read the full legal disclaimer and terms</a></p>
+    <div class="actions">
+      <button type="button" id="disclaimer-accept" class="primary">I have read the disclaimer. Start the game</button>
+      <a href="./index.html">Leave and go back to Memeprojects</a>
+    </div>
+  </section>
+</div>
+
+<header class="site-header" role="banner">
+  <p class="eyebrow">Memeprojects · Dictation</p>
+  <h1 id="main-heading" tabindex="-1">Dictation</h1>
+  <p class="tagline">Listen, then type exactly what you heard. Type <code>help</code> in the command bar at any time.</p>
+  <p class="disclaimer-notice"><a href="./disclaimer.html">Legal disclaimer</a> · <a href="./index.html">Back to Memeprojects</a></p>
+</header>
+
+<nav class="topbar" aria-label="Game controls">
+  <div class="topbar-inner">
+    <div class="toolbar">
+      <button type="button" id="terminal-toggle" class="secondary" aria-pressed="false">Switch to Terminal Mode</button>
+      <button type="button" id="settings-open" class="secondary" aria-haspopup="dialog" aria-controls="settings-dialog">Settings</button>
+    </div>
+    <div class="toolbar">
+      <a href="#command-input" class="secondary" style="display:inline-flex;align-items:center;min-height:2.75rem;padding:.5rem .8rem;border:2px solid var(--muted);border-radius:.6rem;color:var(--text);text-decoration:none;font-weight:900">Open command bar</a>
+    </div>
+  </div>
+</nav>
+
+<main id="game-main" class="game" tabindex="-1">
+  <section class="panel" aria-labelledby="game-heading">
+    <h2 id="game-heading">Round</h2>
+    <span id="mode-badge" class="mode-badge">Normal Mode</span>
+    <fieldset><legend>Choose a mode</legend><label><input type="radio" name="game-mode" value="normal" checked> Normal Mode</label><label><input type="radio" name="game-mode" value="spicy"> Spicy Mode</label></fieldset>
+    <p id="round-info">Round 1</p>
+
+    <div class="controls" role="group" aria-label="Round controls">
+      <button type="button" id="btn-play" class="primary">Play Audio / Re-read</button>
+      <button type="button" id="btn-hint" class="secondary">Hint</button>
+      <button type="button" id="btn-skip" class="secondary">Skip</button>
+    </div>
+
+    <div class="controls" id="spicy-controls" role="group" aria-label="Spicy controls" hidden>
+      <button type="button" id="btn-censor" class="secondary" aria-pressed="false">Censor Mild / Raw</button>
+      <button type="button" id="btn-blunder" class="secondary">Reveal Blunder</button>
+      <button type="button" id="btn-next" class="secondary">Next Disaster</button>
+    </div>
+
+    <form id="guess-form" novalidate>
+      <label for="guess-input">Type what you heard</label>
+      <input id="guess-input" class="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="guess-help">
+      <p id="guess-help" class="tagline">Press Enter or choose Check to submit. Spelling and capitals do not matter; punctuation is ignored.</p>
+      <div class="controls"><button type="submit" class="primary" id="btn-check">Check my answer</button></div>
+    </form>
+
+    <div class="check">
+      <input type="checkbox" id="gibberish" aria-describedby="gibberish-help">
+      <label for="gibberish">Include Gibberish</label>
+    </div>
+    <p id="gibberish-help" class="tagline">When on, some rounds use made-up words that have no meaning.</p>
+
+    <p id="feedback" class="verdict" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="command-heading">
+    <h2 id="command-heading">Command bar</h2>
+    <p class="tagline">Commands work everywhere on the page. Try <code>help</code>, <code>dictation help</code>, <code>cheater help</code>, or <code>evaluate help</code>.</p>
+    <form class="cmd-form" id="command-form" role="search" aria-label="Command bar">
+      <label for="command-input">Command</label>
+      <input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="type a command, for example: help">
+      <button type="submit" class="primary" id="command-submit">Run</button>
+    </form>
+    <div id="command-log" class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Command output" tabindex="0"></div>
+  </section>
+</main>
+
+<div id="settings-dialog" class="dialog-backdrop" hidden>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+    <h2 id="settings-title">Settings</h2>
+    <div class="settings-grid">
+      <div class="check"><input type="checkbox" id="sfx"><label for="sfx">Sound effects (short tones on correct and wrong answers)</label></div>
+      <div class="check"><input type="checkbox" id="speech-on" checked><label for="speech-on">Read phrases aloud with speech</label></div>
+      <label>Voice
+        <select id="voice-select"><option value="">System default</option></select>
+      </label>
+      <label>Speech speed: <output id="rate-out" for="rate">1</output>
+        <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1">
+      </label>
+      <label>Volume: <output id="volume-out" for="volume">80</output>%
+        <input type="range" id="volume" min="0" max="100" step="5" value="80">
+      </label>
+    </div>
+    <div class="actions" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem">
+      <button type="button" id="settings-close" class="primary">Done</button>
+    </div>
+  </section>
+</div>
+
+<p id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<footer class="site-footer" role="contentinfo">
+  <p><a href="./disclaimer.html">Legal Disclaimer / Terms of Chaos</a> · <a href="./index.html">Memeprojects home</a></p>
+</footer>
+
+<script src="./dictation.js" defer></script>
+</body>
+</html>
