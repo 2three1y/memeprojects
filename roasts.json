@@ -50,6 +50,22 @@
     "Chief Intern, that abacus is back on the desk. If the arithmetic gets any slower, the whole operation will be running in negative cycles. Even a bricked toaster has smarter logic flows.",
     "Back to the beads: if another count goes missing, that Bluetooth air fryer is getting cranked to 500 degrees and the board is being overclocked into a puddle."
   ],
+  "dictation": {
+    "normal": [
+      "You typed 'the quick brown fox jumps over the lazy dog' as 'the quik brwn fox jmps ovr the lazy dog.' The fox is fine. The fox is not fine.",
+      "Your transcription has the accuracy of a voice assistant that heard 'play jazz' and started playing a podcast about jazz's feelings.",
+      "Your ears and your keyboard filed separate reports, and neither one is talking to the other.",
+      "Your spelling is so creative that the dictionary is asking for a co-writing credit.",
+      "You heard 'Never gonna give you up' and typed a lyric from a different song. Rick is not amused, and he is not surprised."
+    ],
+    "extra-spicy": [
+      "Your typing is a hot mess: three typos, one fake word, and the audacity to hit Check like it was Wordle.",
+      "You heard 'the printer is on fire again' and typed 'the printer is on fire agian.' The printer is not the only thing burning, damn it.",
+      "Your dictation skills are so weak even the gibberish is embarrassed for you, and it was made up to be meaningless.",
+      "You misheard the sentence like it was a personal insult, then typed it back like it owed you money.",
+      "Congratulations: you typed the whole phrase wrong, and your keyboard is quietly considering a transfer to another human."
+    ]
+  },
   "evaluator": {
     "standard": {
       "good-boy": ["You are a suspiciously wholesome overachiever whose gold star is probably forged."],
