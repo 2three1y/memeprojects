@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-US">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Memeprojects: a playful suite of zero-tracking chaos tools."><meta property="og:site_name" content="Memeprojects"><meta property="og:title" content="Memeprojects — The Chaos Tool Suite"><title>Memeprojects — The Chaos Tool Suite</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script><link rel="icon" href="data:,">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Memeprojects: a playful suite of zero-tracking chaos tools: RU a Cheater?, Persona Evaluator, and Dictation."><meta property="og:site_name" content="Memeprojects"><meta property="og:title" content="Memeprojects — The Chaos Tool Suite"><title>Memeprojects — The Chaos Tool Suite</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script><link rel="icon" href="data:,">
 <style id="ps-style">
 /* Photosensitivity notice + Calm mode (no flashing; motion off under Calm mode or the system Reduce Motion setting) */
 #ps-notice{box-sizing:border-box;display:block;width:100%;margin:0;padding:.7rem 1rem .6rem;background:#fff4c2;color:#1b1b1b;border-bottom:2px solid #1b1b1b;font:1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;position:relative;z-index:60;min-height:0}
@@ -38,6 +38,44 @@ document.addEventListener("visibilitychange",function(){d.classList.toggle("ps-h
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#ps-calm");if(!b)return;var on=b.getAttribute("aria-pressed")==="true";try{localStorage.setItem(K,on?"off":"on");}catch(x){}sync(true);});
 document.addEventListener("DOMContentLoaded",function(){sync(false);});})();
 </script>
+<style id="dictation-style">
+.topbar{position:sticky;top:0;z-index:15;background:#0b1120f2;border-bottom:1px solid var(--border);padding:.5rem 1rem}
+.topbar-inner{width:min(100% - 2rem,64rem);margin-inline:auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.topbar button{padding:.5rem .8rem;font-size:.95rem;min-height:2.75rem}
+.topbar .toolbar{display:flex;flex-wrap:wrap;gap:.5rem}
+.game{width:min(100% - 2rem,64rem);margin:1.5rem auto 3rem}
+.panel{background:linear-gradient(145deg,#172238,#0f1727);border:1px solid var(--border);border-radius:1rem;padding:clamp(1rem,4vw,2rem);margin-block:1rem;box-shadow:var(--shadow)}
+.mode-badge{display:inline-block;font-weight:900;color:#17130a;background:var(--cyan);border-radius:.4rem;padding:.15rem .55rem;margin-bottom:.5rem}
+body.spicy .mode-badge{background:#ff6b6b}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.controls button{flex:1 1 10rem}
+.controls button.secondary,.topbar button.secondary{border-color:var(--muted);color:var(--text)}
+.check{display:flex;align-items:center;gap:.6rem;padding:.4rem 0}
+.answer{width:100%;font:inherit;font-size:1.15rem;padding:.75rem;border-radius:.6rem;border:2px solid var(--border);background:#08111d;color:var(--text)}
+.answer:focus{border-color:var(--accent)}
+.dialog-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:#000c}
+.dialog{width:min(100%,40rem);max-height:90vh;overflow:auto;padding:clamp(1.25rem,5vw,2rem);border:3px solid var(--accent);border-radius:1rem;background:linear-gradient(145deg,#1d1a10,#111827);box-shadow:var(--shadow)}
+.dialog h2{color:var(--accent)}
+.dialog .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.dialog .actions button{flex:1 1 12rem}
+.dialog a{color:var(--cyan);font-weight:800}
+.dialog .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.5rem .8rem;border:2px solid var(--cyan);border-radius:.6rem;text-decoration:none;flex:1 1 12rem}
+body.terminal-mode #dictation-panel .panel{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body.terminal-mode #dictation-panel .answer{font-family:inherit;background:#000;color:#7CFC9A;border-color:#1f6f3a}
+body.terminal-mode #dictation-panel h2{font-family:inherit}
+.log{min-height:8rem;max-height:20rem;overflow:auto;white-space:pre-wrap;background:#08111dcc;border:1px dashed var(--cyan);border-radius:.6rem;padding:.75rem;margin-top:.75rem}
+body.terminal-mode .log{color:#7CFC9A}
+.cmd-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
+.cmd-form label{flex:1 1 16rem;display:block;padding:0}
+.cmd-form input{width:100%;font:inherit;font-size:1rem;padding:.7rem;border-radius:.6rem;border:2px solid var(--border);background:#08111d;color:var(--text)}
+.cmd-form button{flex:0 0 auto;min-height:2.75rem}
+.settings-grid{display:grid;gap:.6rem}
+.settings-grid label{display:grid;gap:.25rem;padding:.2rem 0}
+.settings-grid input[type=range]{width:100%;height:auto;accent-color:var(--accent)}
+.settings-grid select{font:inherit;padding:.5rem;border-radius:.5rem;background:#08111d;color:var(--text);border:1px solid var(--border)}
+[hidden]{display:none!important}
+@media (max-width:34rem){.topbar .toolbar button{flex:1 1 100%}}
+</style>
 </head>
 <body><a class="skip-link" href="#main-content">Skip to main content</a>
 <section id="ps-notice" aria-labelledby="ps-title">
@@ -61,9 +99,106 @@ document.addEventListener("DOMContentLoaded",function(){sync(false);});})();
   <p id="ps-status" class="ps-sr" role="status" aria-live="polite"></p>
 </section>
 
-<header class="site-header" role="banner"><p class="eyebrow">Memeprojects · A highly unscientific investigation suite</p><h1 id="main-heading" tabindex="-1">Memeprojects: Your Chaos Tool Suite</h1><p class="tagline">Explore RU a Cheater?, Persona Evaluator, and chaos modes for every verdict, evaluation, and questionable decision.</p><p class="disclaimer-notice" role="note">No verdicts were peer-reviewed; feelings may be lightly toasted. <a href="./disclaimer.html">Full view</a></p></header>
-<main id="main-content" class="shell" role="main"><fieldset id="language-switcher"><legend id="language-legend">Language</legend><label for="language-select" id="language-label">Choose language</label><select id="language-select" aria-label="Choose language" aria-labelledby="language-label"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option><option value="el">Ελληνικά</option><option value="fil">Tagalog</option><option value="he">עברית</option><option value="th">ไทย</option><option value="cs">Čeština</option><option value="uk">Українська</option><option value="ro">Română</option><option value="hu">Magyar</option><option value="da">Dansk</option><option value="fi">Suomi</option><option value="no">Norsk</option><option value="sk">Slovenčina</option><option value="bg">Български</option><option value="sr">Српски</option><option value="hr">Hrvatski</option><option value="sl">Slovenščina</option><option value="et">Eesti</option><option value="lv">Latviešu</option><option value="lt">Lietuvių</option><option value="is">Íslenska</option><option value="ga">Gaeilge</option><option value="cy">Cymraeg</option><option value="ca">Català</option><option value="eu">Euskara</option><option value="gl">Galego</option><option value="af">Afrikaans</option><option value="sw">Kiswahili</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="am">አማርኛ</option><option value="so">Soomaali</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="fa">فارسی</option><option value="pa">ਪੰਜਾਬੀ</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option><option value="ne">नेपाली</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="si">සිංහල</option><option value="my">မြန်မာ</option><option value="km">ខ្មែរ</option><option value="lo">ລາວ</option><option value="ms">Bahasa Melayu</option><option value="jv">Basa Jawa</option><option value="ka">ქართული</option><option value="hy">Հայերեն</option><option value="az">Azərbaycan</option><option value="kk">Қазақша</option><option value="uz">O‘zbek</option><option value="mn">Монгол</option><option value="sq">Shqip</option><option value="mk">Македонски</option><option value="bs">Bosanski</option><option value="lb">Lëtzebuergesch</option><option value="mt">Malti</option><option value="swb">Shikomori</option></select></fieldset><fieldset id="primary-mode-switch"><legend>Choose an app mode</legend><label><input type="radio" name="primary-mode" value="cheater" checked> RU a Cheater?</label><label><input type="radio" name="primary-mode" value="evaluator"> Persona Evaluator</label></fieldset>
+<header class="site-header" role="banner"><p class="eyebrow">Memeprojects · A highly unscientific investigation suite</p><h1 id="main-heading" tabindex="-1">Memeprojects: Your Chaos Tool Suite</h1><p class="tagline">Explore RU a Cheater?, Persona Evaluator, Dictation, and chaos modes for every verdict, evaluation, typo, and questionable decision.</p><p class="disclaimer-notice" role="note">No verdicts were peer-reviewed; feelings may be lightly toasted. <a href="./disclaimer.html">Full view</a></p></header>
+<main id="main-content" class="shell" role="main"><fieldset id="language-switcher"><legend id="language-legend">Language</legend><label for="language-select" id="language-label">Choose language</label><select id="language-select" aria-label="Choose language" aria-labelledby="language-label"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option><option value="el">Ελληνικά</option><option value="fil">Tagalog</option><option value="he">עברית</option><option value="th">ไทย</option><option value="cs">Čeština</option><option value="uk">Українська</option><option value="ro">Română</option><option value="hu">Magyar</option><option value="da">Dansk</option><option value="fi">Suomi</option><option value="no">Norsk</option><option value="sk">Slovenčina</option><option value="bg">Български</option><option value="sr">Српски</option><option value="hr">Hrvatski</option><option value="sl">Slovenščina</option><option value="et">Eesti</option><option value="lv">Latviešu</option><option value="lt">Lietuvių</option><option value="is">Íslenska</option><option value="ga">Gaeilge</option><option value="cy">Cymraeg</option><option value="ca">Català</option><option value="eu">Euskara</option><option value="gl">Galego</option><option value="af">Afrikaans</option><option value="sw">Kiswahili</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="am">አማርኛ</option><option value="so">Soomaali</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="fa">فارسی</option><option value="pa">ਪੰਜਾਬੀ</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option><option value="ne">नेपाली</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="si">සිංහල</option><option value="my">မြန်မာ</option><option value="km">ខ្មែរ</option><option value="lo">ລາວ</option><option value="ms">Bahasa Melayu</option><option value="jv">Basa Jawa</option><option value="ka">ქართული</option><option value="hy">Հայերեն</option><option value="az">Azərbaycan</option><option value="kk">Қазақша</option><option value="uz">O‘zbek</option><option value="mn">Монгол</option><option value="sq">Shqip</option><option value="mk">Македонски</option><option value="bs">Bosanski</option><option value="lb">Lëtzebuergesch</option><option value="mt">Malti</option><option value="swb">Shikomori</option></select></fieldset><fieldset id="primary-mode-switch"><legend>Choose an app mode</legend><label><input type="radio" name="primary-mode" value="cheater" checked> RU a Cheater?</label><label><input type="radio" name="primary-mode" value="evaluator"> Persona Evaluator</label><label><input type="radio" name="primary-mode" value="dictation"> Dictation</label></fieldset>
 <section id="cheater-panel" aria-labelledby="cheater-heading"><h2 id="cheater-heading">RU a Cheater?</h2><form id="verdict-form" novalidate><fieldset><legend>Choose your chaos level</legend><p id="chaos-help">Standard stays clean. Spicy unlocks the unhinged warning and swearing mode.</p><label><input type="radio" name="mode" value="standard" checked> Standard</label><label><input type="radio" name="mode" value="spicy"> Spicy</label><label class="switch-label"><input type="checkbox" id="allow-swearing" role="switch"> Allow Swearing / Extra Spicy Mode</label></fieldset><fieldset><legend>Verdict style</legend><label><input type="radio" name="pace" value="instant" checked> Instant Verdict</label><label><input type="radio" name="pace" value="questions"> Question Mode</label></fieldset><section id="question-panel" hidden><h3>Question Mode</h3><p id="question-text"></p><div class="question-actions"><button type="button" id="yes-button">Yes, obviously</button><button type="button" id="no-button" class="secondary">No, I am pure</button></div></section><button type="submit" id="verdict-button" class="primary">Reveal my verdict</button></form><section class="result-card" aria-labelledby="verdict-heading"><h3 id="verdict-heading">The official unofficial verdict</h3><div id="verdict" class="verdict" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div></section></section>
-<section id="evaluator-panel" hidden aria-labelledby="evaluator-heading"><h2 id="evaluator-heading">Persona Evaluator</h2><fieldset><legend>Who are we evaluating?</legend><label><input type="radio" name="evaluator-title" value="good-boy" checked> Good Boy</label><label><input type="radio" name="evaluator-title" value="good-girl"> Good Girl</label><label><input type="radio" name="evaluator-title" value="bad-boy"> Bad Boy</label><label><input type="radio" name="evaluator-title" value="bad-girl"> Bad Girl</label></fieldset><button type="button" id="evaluate-button" class="primary">Evaluate persona</button><div id="evaluation-result" class="verdict" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div></section></main>
+<section id="evaluator-panel" hidden aria-labelledby="evaluator-heading"><h2 id="evaluator-heading">Persona Evaluator</h2><fieldset><legend>Who are we evaluating?</legend><label><input type="radio" name="evaluator-title" value="good-boy" checked> Good Boy</label><label><input type="radio" name="evaluator-title" value="good-girl"> Good Girl</label><label><input type="radio" name="evaluator-title" value="bad-boy"> Bad Boy</label><label><input type="radio" name="evaluator-title" value="bad-girl"> Bad Girl</label></fieldset><button type="button" id="evaluate-button" class="primary">Evaluate persona</button><div id="evaluation-result" class="verdict" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div></section>
+<section id="dictation-panel" aria-labelledby="game-heading" hidden>
+
+<div id="disclaimer-dialog" class="dialog-backdrop" role="presentation">
+  <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-desc" tabindex="-1" id="disclaimer-box">
+    <h2 id="disclaimer-title">Before you play: legal disclaimer</h2>
+    <p id="disclaimer-desc">Dictation is a satire and entertainment game. Its phrases are invented, some are deliberately nonsensical, and Spicy Mode contains mild profanity. Nothing here is a test of your intelligence, spelling, or hearing, and nothing is recorded, tracked, or sent anywhere. Speech uses your device's own voices. Read the full terms before you play.</p>
+    <p><a href="./disclaimer.html">Read the full legal disclaimer and terms</a></p>
+    <div class="actions">
+      <button type="button" id="disclaimer-accept" class="primary">I have read the disclaimer. Start the game</button>
+      <a href="#cheater-heading">Leave and go back to RU a Cheater?</a>
+    </div>
+  </section>
+</div>
+
+<nav class="topbar" aria-label="Dictation controls">
+  <div class="topbar-inner">
+    <div class="toolbar">
+      <button type="button" id="terminal-toggle" class="secondary" aria-pressed="false">Switch to Terminal Mode</button>
+      <button type="button" id="settings-open" class="secondary" aria-haspopup="dialog" aria-controls="settings-dialog">Settings</button>
+    </div>
+    <div class="toolbar">
+      <a href="#command-input" class="secondary" style="display:inline-flex;align-items:center;min-height:2.75rem;padding:.5rem .8rem;border:2px solid var(--muted);border-radius:.6rem;color:var(--text);text-decoration:none;font-weight:900">Open command bar</a>
+    </div>
+  </div>
+</nav>
+
+<div id="game-main" class="game">
+  <section class="panel" aria-labelledby="game-heading">
+    <h2 id="game-heading">Dictation: Round</h2>
+    <span id="mode-badge" class="mode-badge">Normal Mode</span>
+    <fieldset><legend>Choose a mode</legend><label><input type="radio" name="game-mode" value="normal" checked> Normal Mode</label><label><input type="radio" name="game-mode" value="spicy"> Spicy Mode</label></fieldset>
+    <p id="round-info">Round 1</p>
+
+    <div class="controls" role="group" aria-label="Round controls">
+      <button type="button" id="btn-play" class="primary">Play Audio / Re-read</button>
+      <button type="button" id="btn-hint" class="secondary">Hint</button>
+      <button type="button" id="btn-skip" class="secondary">Skip</button>
+    </div>
+
+    <div class="controls" id="spicy-controls" role="group" aria-label="Spicy controls" hidden>
+      <button type="button" id="btn-censor" class="secondary" aria-pressed="false">Censor Mild / Raw</button>
+      <button type="button" id="btn-blunder" class="secondary">Reveal Blunder</button>
+      <button type="button" id="btn-next" class="secondary">Next Disaster</button>
+    </div>
+
+    <form id="guess-form" novalidate>
+      <label for="guess-input">Type what you heard</label>
+      <input id="guess-input" class="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="guess-help">
+      <p id="guess-help" class="tagline">Press Enter or choose Check to submit. Spelling and capitals do not matter; punctuation is ignored.</p>
+      <div class="controls"><button type="submit" class="primary" id="btn-check">Check my answer</button></div>
+    </form>
+
+    <div class="check">
+      <input type="checkbox" id="gibberish" aria-describedby="gibberish-help">
+      <label for="gibberish">Include Gibberish</label>
+    </div>
+    <p id="gibberish-help" class="tagline">When on, some rounds use made-up words that have no meaning.</p>
+
+    <p id="feedback" class="verdict" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="command-heading">
+    <h2 id="command-heading">Command bar</h2>
+    <p class="tagline">Commands work on this page. Try <code>help</code>, <code>dictation help</code>, <code>cheater help</code>, or <code>evaluate help</code>.</p>
+    <form class="cmd-form" id="command-form" role="search" aria-label="Command bar">
+      <label for="command-input">Command</label>
+      <input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="type a command, for example: help">
+      <button type="submit" class="primary" id="command-submit">Run</button>
+    </form>
+    <div id="command-log" class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Command output" tabindex="0"></div>
+  </section>
+</div>
+
+<div id="settings-dialog" class="dialog-backdrop" hidden>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+    <h2 id="settings-title">Settings</h2>
+    <div class="settings-grid">
+      <div class="check"><input type="checkbox" id="sfx"><label for="sfx">Sound effects (short tones on correct and wrong answers)</label></div>
+      <div class="check"><input type="checkbox" id="speech-on" checked><label for="speech-on">Read phrases aloud with speech</label></div>
+      <label>Voice
+        <select id="voice-select"><option value="">System default</option></select>
+      </label>
+      <label>Speech speed: <output id="rate-out" for="rate">1</output>
+        <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1">
+      </label>
+      <label>Volume: <output id="volume-out" for="volume">80</output>%
+        <input type="range" id="volume" min="0" max="100" step="5" value="80">
+      </label>
+    </div>
+    <div class="actions" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem">
+      <button type="button" id="settings-close" class="primary">Done</button>
+    </div>
+  </section>
+</div>
+
+<p id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+</section></main>
 <div id="spicy-modal" class="modal-backdrop" hidden aria-hidden="true"><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="spicy-title" tabindex="-1"><h2 id="spicy-title">DIABOLICAL WARNING: HEAT LEVEL CRITICAL</h2><p id="spicy-description">You are about to unleash unhinged profanity, emotional destruction, and Mapo Labs air-fryer heat. Shattered egos may not be covered by warranty. The chaos goblin accepts no responsibility for 3 AM regret. Do you fear nothing?</p><div class="modal-actions"><button type="button" id="confirm-spicy" class="primary">Enable Swearing / I fear nothing</button><button type="button" id="cancel-spicy" class="secondary">Cancel / Keep it clean</button></div></section></div>
-<footer class="site-footer" role="contentinfo"><h2>Inspect the Memeprojects Crime Scene</h2><p>The intern shipped the vibes, the tests are emotionally unavailable, and the open-source chaos is proudly accepting witnesses.</p><nav class="footer-nav" aria-label="Memeprojects resources"><ul><li><a href="https://github.com/2three1y/memeprojects" target="_blank" rel="noopener noreferrer">Inspect the Chaos</a></li><li><a href="./dictation.html">Play Dictation</a></li><li><a href="./disclaimer.html">Legal Disclaimer / Terms of Chaos</a></li></ul></nav><p><a href="https://2three1y.github.io/">Made by Chaotic Carter</a></p></footer></body></html>
+<footer class="site-footer" role="contentinfo"><h2>Inspect the Memeprojects Crime Scene</h2><p>The intern shipped the vibes, the tests are emotionally unavailable, and the open-source chaos is proudly accepting witnesses.</p><nav class="footer-nav" aria-label="Memeprojects resources"><ul><li><a href="https://github.com/2three1y/memeprojects" target="_blank" rel="noopener noreferrer">Inspect the Chaos</a></li><li><a href="./disclaimer.html">Legal Disclaimer / Terms of Chaos</a></li></ul></nav><p><a href="https://2three1y.github.io/">Made by Chaotic Carter</a></p></footer></body></html>
